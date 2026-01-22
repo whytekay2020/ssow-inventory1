@@ -1,0 +1,7 @@
+{
+  "name": "Copy of S  Sow Smart Stock AI - Inventory Management",
+  "description": "A comprehensive inventory management system with AI-driven stock analysis, Excel integration, and automated supplier notifications.",
+  "requestFramePermissions": [
+    "camera"
+  ]
+}
