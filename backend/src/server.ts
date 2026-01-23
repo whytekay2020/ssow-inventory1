@@ -7,6 +7,7 @@ import transactionRoutes from './routes/transactions';
 import reportRoutes from './routes/reports';
 import settingsRoutes from './routes/settings';
 import backupRoutes from './routes/backup';
+import { supabase } from './db/database';
 
 dotenv.config();
 
@@ -19,6 +20,7 @@ app.use(cors({
     'http://localhost:5173',
     'http://localhost:3000',
     'http://localhost:3001',
+    'https://ssow-inventory1.vercel.app',
     process.env.FRONTEND_URL || ''
   ].filter(Boolean),
   credentials: true
@@ -29,6 +31,17 @@ app.use(express.urlencoded({ extended: true }));
 // Health check
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', message: 'SmartStock AI Backend API' });
+});
+
+// Database connection test
+app.get('/api/db-test', async (req, res) => {
+  try {
+    const { data, error } = await supabase.from('inventory_items').select('id').limit(1);
+    if (error) throw error;
+    res.json({ status: 'ok', message: 'Supabase connection successful', data });
+  } catch (error: any) {
+    res.status(500).json({ status: 'error', message: error.message, details: error });
+  }
 });
 
 // Routes

@@ -71,6 +71,7 @@ const App: React.FC = () => {
   const [savedReports, setSavedReports] = useState<CustomReport[]>([]);
   const [settings, setSettings] = useState<AppSettings>(DEFAULT_SETTINGS);
   const [loading, setLoading] = useState(true);
+  const [isInitialLoadDone, setIsInitialLoadDone] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const [activeModal, setActiveModal] = useState<'IN' | 'OUT' | 'ADD_PRODUCT' | 'BULK' | 'ADD_SUPPLIER' | 'ADJUST' | null>(null);
@@ -137,8 +138,9 @@ const App: React.FC = () => {
             setSavedReports(savedReports ? JSON.parse(savedReports) : []);
             setSettings(savedSettings ? JSON.parse(savedSettings) : DEFAULT_SETTINGS);
 
-            const msg = lastError?.message || 'Unknown error';
-            setError(`[v1.1] Backend unavailable: ${msg} - Using local storage.`);
+            const status = lastError?.status ? ` [Status ${lastError.status}]` : '';
+            const msg = lastError?.message || lastError?.toString() || 'Unknown error';
+            setError(`[v1.2] Backend unavailable:${status} ${msg} - Using local storage.`);
           } catch (localErr) {
             // If localStorage also fails, use defaults
             setItems([]);
@@ -176,6 +178,7 @@ const App: React.FC = () => {
         }
       } finally {
         setLoading(false);
+        setIsInitialLoadDone(true);
       }
     };
 
@@ -192,6 +195,8 @@ const App: React.FC = () => {
 
   // Sync to localStorage as backup (works even without backend)
   useEffect(() => {
+    if (!isInitialLoadDone) return;
+
     try {
       localStorage.setItem('inventory_items', JSON.stringify(items));
       localStorage.setItem('inventory_transactions', JSON.stringify(transactions));
@@ -226,7 +231,7 @@ const App: React.FC = () => {
     } catch (e: any) {
       console.error('localStorage sync failed:', e);
     }
-  }, [items, transactions, suppliers, savedReports, settings]);
+  }, [items, transactions, suppliers, savedReports, settings, isInitialLoadDone]);
 
   // Function to reload data after restore
   const handleDataRestored = async () => {
