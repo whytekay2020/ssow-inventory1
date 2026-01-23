@@ -138,7 +138,7 @@ const App: React.FC = () => {
             setSettings(savedSettings ? JSON.parse(savedSettings) : DEFAULT_SETTINGS);
 
             const msg = lastError?.message || 'Unknown error';
-            setError(`Backend unavailable: ${msg} - Using local storage.`);
+            setError(`[v1.1] Backend unavailable: ${msg} - Using local storage.`);
           } catch (localErr) {
             // If localStorage also fails, use defaults
             setItems([]);
