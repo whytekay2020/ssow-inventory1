@@ -95,24 +95,32 @@ const App: React.FC = () => {
         setError(null);
 
         // Try to load from backend first
-        const [itemsData, suppliersData, transactionsData, reportsData, settingsData] =
-          await Promise.all([
-            inventoryApi.getAll().catch(() => []),
-            suppliersApi.getAll().catch(() => []),
-            transactionsApi.getAll().catch(() => []),
-            reportsApi.getAll().catch(() => []),
-            settingsApi.get().catch(() => DEFAULT_SETTINGS),
-          ]);
+        let itemsData = [], suppliersData = [], transactionsData = [], reportsData = [], settingsData = DEFAULT_SETTINGS;
+        let backendSuccess = false;
 
-        // If we got data from backend, use it
-        if (itemsData.length > 0 || suppliersData.length > 0 || transactionsData.length > 0) {
+        try {
+          [itemsData, suppliersData, transactionsData, reportsData, settingsData] =
+            await Promise.all([
+              inventoryApi.getAll(),
+              suppliersApi.getAll(),
+              transactionsApi.getAll(),
+              reportsApi.getAll(),
+              settingsApi.get(),
+            ]);
+          backendSuccess = true;
+        } catch (apiErr) {
+          console.warn('Backend connection failed:', apiErr);
+        }
+
+        // If backend request was successful (even if data is empty), use it
+        if (backendSuccess) {
           setItems(itemsData || []);
-          setSuppliers(suppliersData.length > 0 ? suppliersData : DEFAULT_SUPPLIERS);
+          setSuppliers(suppliersData?.length > 0 ? suppliersData : DEFAULT_SUPPLIERS);
           setTransactions(transactionsData || []);
           setSavedReports(reportsData || []);
           setSettings(settingsData || DEFAULT_SETTINGS);
         } else {
-          // Fallback to localStorage if backend has no data
+          // Fallback to localStorage ONLY if backend request failed
           try {
             const savedItems = localStorage.getItem('inventory_items');
             const savedSuppliers = localStorage.getItem('inventory_suppliers');
@@ -126,7 +134,7 @@ const App: React.FC = () => {
             setSavedReports(savedReports ? JSON.parse(savedReports) : []);
             setSettings(savedSettings ? JSON.parse(savedSettings) : DEFAULT_SETTINGS);
 
-            setError('Backend unavailable - using local storage. Data will not persist until backend is running.');
+            setError('Backend unavailable - using local storage. Data will not persist.');
           } catch (localErr) {
             // If localStorage also fails, use defaults
             setItems([]);

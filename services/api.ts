@@ -1,4 +1,4 @@
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+const API_BASE_URL = import.meta.env.VITE_API_URL || '/api';
 
 class ApiError extends Error {
   constructor(public status: number, message: string) {
@@ -42,7 +42,7 @@ async function fetchApi<T>(endpoint: string, options?: RequestInit): Promise<T> 
     }
     // Network errors (CORS, connection refused, etc.)
     if (error.message?.includes('Failed to fetch') || error.message?.includes('NetworkError')) {
-      throw new ApiError(0, 'Cannot connect to backend server. Make sure it is running on port 5000.');
+      throw new ApiError(0, 'Cannot connect to backend server. Make sure it is running.');
     }
     throw new ApiError(500, error.message || 'Network error occurred');
   }
