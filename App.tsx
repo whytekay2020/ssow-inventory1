@@ -98,6 +98,8 @@ const App: React.FC = () => {
         let itemsData = [], suppliersData = [], transactionsData = [], reportsData = [], settingsData = DEFAULT_SETTINGS;
         let backendSuccess = false;
 
+        let lastError: any = null;
+
         try {
           [itemsData, suppliersData, transactionsData, reportsData, settingsData] =
             await Promise.all([
@@ -108,8 +110,9 @@ const App: React.FC = () => {
               settingsApi.get(),
             ]);
           backendSuccess = true;
-        } catch (apiErr) {
+        } catch (apiErr: any) {
           console.warn('Backend connection failed:', apiErr);
+          lastError = apiErr;
         }
 
         // If backend request was successful (even if data is empty), use it
@@ -134,7 +137,8 @@ const App: React.FC = () => {
             setSavedReports(savedReports ? JSON.parse(savedReports) : []);
             setSettings(savedSettings ? JSON.parse(savedSettings) : DEFAULT_SETTINGS);
 
-            setError('Backend unavailable - using local storage. Data will not persist.');
+            const msg = lastError?.message || 'Unknown error';
+            setError(`Backend unavailable: ${msg} - Using local storage.`);
           } catch (localErr) {
             // If localStorage also fails, use defaults
             setItems([]);
