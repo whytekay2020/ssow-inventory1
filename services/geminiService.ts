@@ -57,7 +57,7 @@ export const analyzeInventory = async (
     `;
 
     const response = await ai.models.generateContent({
-      model: "gemini-1.5-flash",
+      model: "gemini-2.0-flash",
       contents: prompt,
       config: {
         responseMimeType: "application/json",
@@ -130,7 +130,7 @@ export const generateProductImage = async (name: string, description: string): P
     - No complex or cluttered backgrounds.`;
 
     const response = await ai.models.generateContent({
-      model: 'imagen-3.0-generate-001',
+      model: 'imagen-4.0-generate-001',
       contents: {
         parts: [{ text: prompt }],
       },
@@ -206,7 +206,7 @@ export const extractProductData = async (imageBase64: string): Promise<Inventory
     const base64Data = imageBase64.split(',')[1] || imageBase64;
 
     const response = await ai.models.generateContent({
-      model: "gemini-1.5-flash",
+      model: "gemini-2.0-flash",
       contents: [
         {
           role: "user",

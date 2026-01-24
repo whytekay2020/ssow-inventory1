@@ -12,8 +12,19 @@ export default defineConfig(({ mode }) => {
       host: '0.0.0.0',
       proxy: {
         '/api': {
-          target: 'http://localhost:5000',
+          target: 'http://127.0.0.1:5000',
           changeOrigin: true,
+          configure: (proxy, options) => {
+            proxy.on('error', (err, req, res) => {
+              console.log('--- Vite Proxy Error ---', err);
+            });
+            proxy.on('proxyReq', (proxyReq, req, res) => {
+              console.log('--- Vite Proxying:', req.method, req.url);
+            });
+            proxy.on('proxyRes', (proxyRes, req, res) => {
+              console.log('--- Vite Proxy Response:', proxyRes.statusCode, req.url);
+            });
+          }
         }
       }
     },

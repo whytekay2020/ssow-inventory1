@@ -141,6 +141,7 @@ const App: React.FC = () => {
             const status = lastError?.status ? ` [Status ${lastError.status}]` : '';
             const msg = lastError?.message || lastError?.toString() || 'Unknown error';
             setError(`[v1.2] Backend unavailable:${status} ${msg} - Using local storage.`);
+            console.error('FRONTEND_LOAD_ERROR:', lastError);
           } catch (localErr) {
             // If localStorage also fails, use defaults
             setItems([]);
@@ -668,7 +669,15 @@ const App: React.FC = () => {
           <div className="max-w-7xl mx-auto flex items-center justify-between">
             <div className="flex items-center gap-2">
               <i className="fa-solid fa-triangle-exclamation text-yellow-600"></i>
-              <p className="text-yellow-800 text-sm font-medium">{error}</p>
+              <p className="text-yellow-800 text-sm font-medium">
+                {error}
+                <button
+                  onClick={() => alert(`Detailed Error:\n${error}\n\nPlease check browser console (F12) for more details.`)}
+                  className="ml-2 underline text-[10px] font-bold"
+                >
+                  Show Info
+                </button>
+              </p>
             </div>
             <button
               onClick={() => setError(null)}

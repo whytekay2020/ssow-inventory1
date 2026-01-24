@@ -24,8 +24,22 @@ async function fetchApi<T>(endpoint: string, options?: RequestInit): Promise<T> 
     clearTimeout(timeoutId);
 
     if (!response.ok) {
-      const error = await response.json().catch(() => ({ error: response.statusText }));
-      throw new ApiError(response.status, error.error || response.statusText);
+      const errorText = await response.text().catch(() => 'No response body');
+      let errorMessage = response.statusText;
+      try {
+        const errorJson = JSON.parse(errorText);
+        errorMessage = errorJson.error || errorJson.message || response.statusText;
+      } catch (e) {
+        errorMessage = errorText || response.statusText;
+      }
+
+      console.error(`🔴 API Error [${response.status}]: ${endpoint}`, {
+        status: response.status,
+        statusText: response.statusText,
+        body: errorText
+      });
+
+      throw new ApiError(response.status, errorMessage);
     }
 
     if (response.status === 204) {
@@ -34,6 +48,12 @@ async function fetchApi<T>(endpoint: string, options?: RequestInit): Promise<T> 
 
     return response.json();
   } catch (error: any) {
+    console.error('fetchApi Error:', {
+      endpoint,
+      message: error.message,
+      stack: error.stack,
+      errorObj: error
+    });
     if (error.name === 'AbortError') {
       throw new ApiError(408, 'Request timeout - backend server may be slow or unavailable');
     }
